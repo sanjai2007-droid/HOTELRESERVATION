@@ -1,0 +1,63 @@
+<section class="form-container">
+    <h2 class="heading-title" id="auth-title">Login</h2>
+    <div id="auth-error-msg" class="alert alert-error"></div>
+    
+    <form id="auth-form" onsubmit="event.preventDefault(); handleAuth()">
+        <div class="form-group" id="email-group" style="display:none;">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="example@email.com">
+        </div>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="username" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%" id="auth-submit-btn">Login</button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1rem;">
+        <a href="#" onclick="toggleAuthMode()" style="color: var(--primary); text-decoration: none;">Don't have an account? Register</a>
+    </div>
+</section>
+
+<script>
+    let isLoginMode = true;
+
+    function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-title').innerText = isLoginMode ? 'Login' : 'Register';
+        document.getElementById('auth-submit-btn').innerText = isLoginMode ? 'Login' : 'Create Account';
+        document.getElementById('email-group').style.display = isLoginMode ? 'none' : 'block';
+        if(!isLoginMode) document.getElementById('email').setAttribute('required', 'true');
+        else document.getElementById('email').removeAttribute('required');
+    }
+
+    async function handleAuth() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const errBox = document.getElementById('auth-error-msg');
+        errBox.style.display = 'none';
+
+        try {
+            let user;
+            if (isLoginMode) {
+                user = await fetchAPI('/users/login', 'POST', { username, password });
+            } else {
+                const email = document.getElementById('email').value;
+                user = await fetchAPI('/users/register', 'POST', { username, password, email });
+            }
+            // Save current user globally and locally
+            currentUser = user;
+            localStorage.setItem('hotel_user', JSON.stringify(user));
+            updateNavState();
+            showAlert('Authentication Successful!', 'success');
+            loadPage('home'); // redirect
+        } catch (error) {
+            errBox.innerText = error.message || 'Authentication Failed!';
+            errBox.style.display = 'block';
+        }
+    }
+</script>
